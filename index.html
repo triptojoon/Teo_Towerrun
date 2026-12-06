@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>태오의 탑 오르기 시즌 2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas" width="900" height="640"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-badge" id="stage-badge">🏔️ 1단계</div>
+        <div class="hud-badge" id="timer-badge">⏱️ <span id="timer-text">00:00.0</span></div>
+        <div class="hud-badge" id="zone-badge">🌱 초원 구역</div>
+        <div class="hud-badge" id="height-badge">📏 0%</div>
+        <div class="hud-badge coin-badge">🪙 <span id="coin-text">0</span></div>
+      </div>
+      <div class="hud-right">
+        <button id="sound-btn" class="hud-btn" title="소리 켜기/끄기">🔊 소리 ON</button>
+        <button id="restart-btn" class="hud-btn" title="현재 스테이지 다시하기">🔄 다시하기</button>
+      </div>
+    </div>
+
+    <!-- Bottom Inventory (Springs + Shop Items) -->
+    <div id="inventory" class="hidden">
+      <button id="slot-speed" class="spring-slot locked" onclick="toggleSpring('speed')">
+        <span class="slot-key">1</span>
+        <span class="slot-icon">⚡</span>
+        <span class="slot-name">스피드</span>
+        <span class="slot-state">잠김</span>
+      </button>
+      <button id="slot-gravity" class="spring-slot locked" onclick="toggleSpring('gravity')">
+        <span class="slot-key">2</span>
+        <span class="slot-icon">🪐</span>
+        <span class="slot-name">무중력</span>
+        <span class="slot-state">잠김</span>
+      </button>
+      <button id="slot-ferrari" class="spring-slot locked" onclick="toggleFerrari()">
+        <span class="slot-key">3</span>
+        <span class="slot-icon">🏎️</span>
+        <span class="slot-name">페라리</span>
+        <span class="slot-state">미보유</span>
+      </button>
+      <button id="slot-jumppad" class="spring-slot locked" onclick="placeJumpPad()">
+        <span class="slot-key">4</span>
+        <span class="slot-icon">🦘</span>
+        <span class="slot-name">점프패드</span>
+        <span class="slot-state">미보유</span>
+      </button>
+      <button id="slot-grenade" class="spring-slot locked" onclick="toggleGrenadeMode()">
+        <span class="slot-key">5</span>
+        <span class="slot-icon">💣</span>
+        <span class="slot-name">수류탄</span>
+        <span class="slot-state">0개</span>
+      </button>
+    </div>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay">
+      <div class="card">
+        <div class="title-badge">🎮 태오 감독님 시즌 2</div>
+        <h1>태오의 탑 오르기</h1>
+        <p class="subtitle">1단계(초원~우주) ➔ 2단계(무지개) ➔ 3단계(태양계)까지 정복하자!</p>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <span class="key-pill">←</span> <span class="key-pill">→</span>
+            <span>이동 / 사다리 / 떨어질 때 코인 줍기!</span>
+          </div>
+          <div class="control-item">
+            <span class="key-pill">Space</span>
+            <span>점프 / 월홉(벽점프)</span>
+          </div>
+          <div class="control-item">
+            <span class="key-pill">1</span>~<span class="key-pill">5</span>
+            <span>스프링, 페라리, 점프패드, 수류탄(클릭 발사!)</span>
+          </div>
+        </div>
+
+        <button id="start-btn" class="primary-btn">🚀 1단계 시작!</button>
+      </div>
+    </div>
+
+    <!-- Between-Stage Shop & Stage Select Overlay -->
+    <div id="shop-overlay" class="overlay hidden">
+      <div class="card shop-card">
+        <div class="title-badge" id="shop-result-badge">🎉 떨어지면서 코인 획득!</div>
+        <h2>🛒 태오의 아이템 상점</h2>
+        <p class="shop-coins">보유 코인: <span id="shop-coin-count">0</span> 🪙</p>
+
+        <div class="shop-grid">
+          <div class="shop-item">
+            <div class="shop-item-icon">🏎️</div>
+            <div class="shop-item-info">
+              <div class="shop-item-title">페라리</div>
+              <div class="shop-item-desc">스피드 스프링보다 훨씬 빠르게 달림! (3번 키)</div>
+            </div>
+            <button id="buy-ferrari" class="shop-buy-btn" onclick="buyItem('ferrari')">250 🪙</button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-item-icon">🦘</div>
+            <div class="shop-item-info">
+              <div class="shop-item-title">점프패드</div>
+              <div class="shop-item-desc">설치해서 밟으면 벽을 무시하고 높게 점프! (4번 키)</div>
+            </div>
+            <button id="buy-jumppad" class="shop-buy-btn" onclick="buyItem('jumppad')">50 🪙</button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-item-icon">💣</div>
+            <div class="shop-item-info">
+              <div class="shop-item-title">수류탄 (5개)</div>
+              <div class="shop-item-desc">5번 키 누르고 클릭하는 곳의 벽을 부숨!</div>
+            </div>
+            <button id="buy-grenade" class="shop-buy-btn" onclick="buyItem('grenade')">40 🪙</button>
+          </div>
+        </div>
+
+        <div class="stage-select-title">🚀 다음 도전할 스테이지 고르기</div>
+        <div class="stage-buttons">
+          <button class="stage-btn" id="stage-btn-1" onclick="startStage(1)">1단계<br><small>초원~우주</small></button>
+          <button class="stage-btn" id="stage-btn-2" onclick="startStage(2)">2단계<br><small>🌈 무지개</small></button>
+          <button class="stage-btn" id="stage-btn-3" onclick="startStage(3)">3단계<br><small>🪐 태양계</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
