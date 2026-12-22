@@ -1374,21 +1374,32 @@ function draw() {
   if (bannerTimer > 0 && bannerText) {
     ctx.fillStyle = 'rgba(18, 22, 41, 0.85)';
     ctx.beginPath();
-    ctx.roundRect(canvas.width / 2 - 245, 62, 490, 40, 20);
+    const big = window.TEO_TOUCH ? 1.75 : 1; // 작은 화면에서는 안내 글씨를 크게
+    ctx.roundRect(canvas.width / 2 - 245 * big, 62, 490 * big, 40 * big, 20 * big);
     ctx.fill();
     ctx.strokeStyle = '#ffd166';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = `bold ${15 * big}px sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(bannerText, canvas.width / 2, 87);
+    ctx.fillText(bannerText, canvas.width / 2, 62 + 25 * big);
   }
 }
 
-function loop() {
-  update();
+let lastFrame = performance.now();
+let frameDebt = 0;
+function loop(now = performance.now()) {
+  if (window.TEO_TOUCH) {
+    // 120Hz 휴대폰에서도 게임 속도가 1초에 60번으로 같게 한다
+    frameDebt = Math.min(frameDebt + (now - lastFrame) * 0.06, 4);
+    lastFrame = now;
+    for (; frameDebt >= 0.99; frameDebt--) update();
+    if (frameDebt < 0) frameDebt = 0;
+  } else {
+    update();
+  }
   draw();
   requestAnimationFrame(loop);
 }
