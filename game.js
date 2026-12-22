@@ -994,6 +994,8 @@ function update() {
         if (p === goalPad && goalPad.active) {
           gameState = 'celebrating';
           celebrateTimer = 0;
+          // Teo Games 홈페이지 랭킹용: 단계별 완주 시간(ms)
+          dispatchEvent(new CustomEvent('teogames:score', { detail: { board: `stage${currentStage}`, value: Math.round(elapsedMs) } }));
           spawnFirework(450, TOP_Y - 120);
           showBanner(`🎉 ${currentStage}단계 클리어! 기록: ${formatTime(elapsedMs)}`, 200);
         }
